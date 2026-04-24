@@ -9,9 +9,24 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   const { theme, toggleTheme } = useTheme();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <div 
+        className={`mobile-menu-overlay ${isMobileMenuOpen ? 'active' : ''}`} 
+        onClick={() => setIsMobileMenuOpen(false)}
+      />
+      
+      <div className={`mobile-menu ${isMobileMenuOpen ? 'open' : ''}`}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <a href="/" onClick={() => setIsMobileMenuOpen(false)}>Home</a>
+          <a href="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>Dashboard</a>
+          <a href="/editor" onClick={() => setIsMobileMenuOpen(false)}>Design Editor</a>
+          <a href="/auth" className="btn btn-primary" style={{ width: '100%' }}>Sign In</a>
+        </div>
+      </div>
+
       <nav className="glass-nav">
         <div className="nav-content">
           <a href="/" className="logo">FlyrAI</a>
@@ -40,7 +55,19 @@ export default function MarketingLayout({
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
               )}
             </button>
-            <a href="/auth" className="btn btn-primary" style={{ padding: '0.6rem 1.25rem', fontSize: '0.9rem' }}>Sign In</a>
+            <div className="nav-links">
+              <a href="/auth" className="btn btn-primary" style={{ padding: '0.6rem 1.25rem', fontSize: '0.9rem' }}>Sign In</a>
+            </div>
+            
+            <button 
+              className="hamburger" 
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+            >
+              <span style={{ transform: isMobileMenuOpen ? 'translateY(7px) rotate(45deg)' : 'none' }}></span>
+              <span style={{ opacity: isMobileMenuOpen ? 0 : 1 }}></span>
+              <span style={{ transform: isMobileMenuOpen ? 'translateY(-7px) rotate(-45deg)' : 'none' }}></span>
+            </button>
           </div>
         </div>
       </nav>

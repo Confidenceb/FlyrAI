@@ -32,10 +32,53 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     };
   };
 
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
+
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)', position: 'relative' }}>
+      {/* Mobile Sidebar Toggle */}
+      <button 
+        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+        style={{
+          position: 'fixed', bottom: '2rem', right: '2rem',
+          width: '56px', height: '56px', borderRadius: '50%',
+          background: 'var(--accent-color)', color: '#fff',
+          border: 'none', boxShadow: '0 4px 20px var(--accent-glow)',
+          zIndex: 1001, display: 'none', alignItems: 'center', justifyContent: 'center',
+          cursor: 'pointer'
+        }}
+        className="mobile-sidebar-toggle"
+      >
+        {isSidebarOpen ? (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        ) : (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        )}
+      </button>
+
+      {/* CSS for dashboard responsiveness */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @media (max-width: 900px) {
+          .mobile-sidebar-toggle { display: flex !important; }
+          .dashboard-sidebar { 
+            position: fixed !important; 
+            transform: translateX(${isSidebarOpen ? '0' : '-100%'});
+            z-index: 1000;
+            box-shadow: ${isSidebarOpen ? '20px 0 50px rgba(0,0,0,0.2)' : 'none'};
+          }
+          .dashboard-main { padding: 5rem 1.5rem 2rem 1.5rem !important; }
+          .sidebar-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px); z-index: 999;
+            display: ${isSidebarOpen ? 'block' : 'none'};
+          }
+        }
+      `}} />
+
+      <div className="sidebar-overlay" onClick={() => setIsSidebarOpen(false)} />
+
       {/* Sidebar - sticky with glass effect */}
-      <aside style={{
+      <aside className="dashboard-sidebar" style={{
         width: '250px',
         flexShrink: 0,
         background: 'var(--sidebar-bg)',
@@ -48,30 +91,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         position: 'sticky',
         top: 0,
         height: '100vh',
-        overflowY: 'auto'
+        overflowY: 'auto',
+        transition: 'transform 0.3s ease'
       }}>
         <div style={{ padding: '0 1rem', marginBottom: '3rem' }}>
           <Link href="/" className="logo" style={{ display: 'inline-block' }}>FlyrAI</Link>
         </div>
 
         <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <Link href="/dashboard" style={getNavItemStyle('/dashboard')}>
+          <Link href="/dashboard" style={getNavItemStyle('/dashboard')} onClick={() => setIsSidebarOpen(false)}>
             {icons.dashboard} Dashboard
           </Link>
-          <Link href="/editor" style={getNavItemStyle('/editor')}>
+          <Link href="/editor" style={getNavItemStyle('/editor')} onClick={() => setIsSidebarOpen(false)}>
             {icons.create} Create Design
           </Link>
-          <Link href="#" style={getNavItemStyle('/designs')}>
+          <Link href="#" style={getNavItemStyle('/designs')} onClick={() => setIsSidebarOpen(false)}>
             {icons.gallery} My Designs
           </Link>
-          <Link href="#" style={getNavItemStyle('/settings')}>
+          <Link href="#" style={getNavItemStyle('/settings')} onClick={() => setIsSidebarOpen(false)}>
             {icons.settings} Settings
           </Link>
 
           {/* ADMIN ONLY SECTION */}
           <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px dashed var(--divider)' }}>
              <p style={{ color: 'var(--accent-color)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 800, padding: '0 1rem', marginBottom: '0.5rem' }}>Admin Tools</p>
-             <Link href="/training" style={getNavItemStyle('/training')}>
+             <Link href="/training" style={getNavItemStyle('/training')} onClick={() => setIsSidebarOpen(false)}>
                {icons.train} Training Hub
              </Link>
           </div>
@@ -79,14 +123,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         <div style={{ marginTop: 'auto', padding: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', borderTop: '1px solid var(--glass-border)' }}>
            <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--accent-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#fff' }}>U</div>
-           <div style={{ flex: 1 }}>
-              <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>User Profile</p>
+           <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ fontSize: '0.9rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>User Profile</p>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Pro Plan</p>
            </div>
            <button 
              onClick={toggleTheme} 
              title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
-             style={{ background: 'var(--input-bg)', border: '1px solid var(--glass-border)', borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-main)', transition: 'all 0.2s' }}
+             style={{ background: 'var(--input-bg)', border: '1px solid var(--glass-border)', borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-main)', transition: 'all 0.2s', flexShrink: 0 }}
              onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--accent-color)'}
              onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--glass-border)'}
            >
@@ -100,7 +144,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, padding: '3rem 4rem', overflowY: 'auto' }}>
+      <main className="dashboard-main" style={{ flex: 1, padding: 'clamp(1.5rem, 5vw, 3rem) clamp(1.5rem, 5vw, 4rem)', overflowY: 'auto', minWidth: 0 }}>
         {children}
       </main>
     </div>
